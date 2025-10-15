@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Classic Pinoy Snacks - Fetch API & PHP</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #fff8e1;
+    text-align: center;
+    padding: 20px;
+  }
+  h2 {
+    color: #d35400;
+  }
+  .snack {
+    border: 2px solid #f0ad4e;
+    border-radius: 10px;
+    display: inline-block;
+    padding: 15px;
+    margin: 15px;
+    background-color: #fff;
+    width: 250px;
+  }
+  img {
+    width: 200px;
+    height: 150px;
+    border-radius: 8px;
+  }
+  input {
+    margin: 5px;
+    padding: 5px;
+    width: 80%;
+  }
+  button {
+    background-color: #f39c12;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  button:hover {
+    background-color: #e67e22;
+  }
+</style>
+</head>
+<body>
+
+<h2>Classic Pinoy Snacks</h2>
+
+<!-- Snack 1 -->
+<div class="snack">
+  <img src="https://chickadees.com.au/media/4b0ga20b/f6130a_chickadees_chicken_190g_fop.png" alt="Chickadees">
+  <h3>Chickadees - ₱15</h3>
+  <form onsubmit="buySnack(event, 'Chickadees', 15, 'result1')">
+    <input type="number" id="cash1" placeholder="Enter Cash" required />
+    <input type="number" id="qty1" placeholder="Enter Quantity" required />
+    <br /><br />
+    <button type="submit">Buy</button>
+  </form>
+  <p id="result1"></p>
+</div>
+
+<!-- Snack 2 -->
+<div class="snack">
+  <img src="https://filebroker-cdn.lazada.com.ph/kf/S2e79de35346f4d17b70abc27b112f8d1I.jpg" alt="Pompoms">
+  <h3>Pompoms - ₱10</h3>
+  <form onsubmit="buySnack(event, 'Pompoms', 10, 'result2')">
+    <input type="number" id="cash2" placeholder="Enter Cash" required />
+    <input type="number" id="qty2" placeholder="Enter Quantity" required />
+    <br /><br />
+    <button type="submit">Buy</button>
+  </form>
+  <p id="result2"></p>
+</div>
+
+<!-- Snack 3 -->
+<div class="snack">
+  <img src="https://images.yummy.ph/yummy/uploads/2009/12/Planters-Cheese-Balls-Return.jpg" alt="Planters Cheez Balls">
+  <h3>Planters Cheez Balls - ₱20</h3>
+  <form onsubmit="buySnack(event, 'Planters Cheez Balls', 20, 'result3')">
+    <input type="number" id="cash3" placeholder="Enter Cash" required />
+    <input type="number" id="qty3" placeholder="Enter Quantity" required />
+    <br /><br />
+    <button type="submit">Buy</button>
+  </form>
+  <p id="result3"></p>
+</div>
+
+<script>
+async function buySnack(event, snack, price, resultId) {
+  event.preventDefault();
+  const form = event.target;
+  const cash = form.querySelector('input[placeholder="Enter Cash"]').value.trim();
+  const quantity = form.querySelector('input[placeholder="Enter Quantity"]').value.trim();
+  const data = { snack, price, cash, quantity };
+
+  try {
+    const response = await fetch('api.php?action=buySnack', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+    const output = document.getElementById(resultId);
+
+    if (response.ok && result.success) {
+      output.style.color = "green";
+      output.textContent = result.message;
+    } else {
+      output.style.color = "red";
+      output.textContent = 'Error: ' + (result.error || result.message);
+    }
+  } catch (error) {
+    document.getElementById(resultId).textContent = 'Fetch error: ' + error.message;
+  }
+}
+</script>
+
+</body>
+</html>
